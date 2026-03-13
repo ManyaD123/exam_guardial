@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 
 const StudentList = ({ students }) => {
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -42,6 +44,84 @@ const StudentList = ({ students }) => {
     a.href = url;
     a.download = `credibility_report_${studentReport.student_name}.json`;
     a.click();
+  };
+
+  const downloadPDFReport = (studentReport) => {
+    const doc = new jsPDF();
+    
+    // Title
+    doc.setFontSize(20);
+    doc.setTextColor(40);
+    doc.text('EXAM CREDIBILITY REPORT', 105, 20, { align: 'center' });
+    
+    // Student Info
+    doc.setFontSize(12);
+    doc.setTextColor(0);
+    doc.text(`Student Name: ${studentReport.student_name}`, 20, 40);
+    doc.text(`Email: ${studentReport.student_email}`, 20, 48);
+    doc.text(`Exam ID: ${studentReport.exam_id}`, 20, 56);
+    
+    // Trust Score
+    doc.setFontSize(16);
+    const scoreColor = studentReport.final_trust_score >= 90 ? [34, 197, 94] : 
+                       studentReport.final_trust_score >= 70 ? [234, 179, 8] : [239, 68, 68];
+    doc.setTextColor(...scoreColor);
+    doc.text(`Trust Score: ${studentReport.final_trust_score}/100`, 20, 70);
+    doc.setTextColor(0);
+    doc.setFontSize(12);
+    doc.text(`Risk Classification: ${studentReport.risk_classification}`, 20, 78);
+    
+    // Violation Summary
+    doc.text('Violation Summary:', 20, 92);
+    doc.text(`Total Violations: ${studentReport.total_violations}`, 30, 100);
+    doc.text(`Tab Switches: ${studentReport.total_tab_switches}`, 30, 108);
+    doc.text(`Idle Events: ${studentReport.idle_events}`, 30, 116);
+    
+    // Violation Types Table
+    const violationData = Object.entries(studentReport.violation_types).map(([type, count]) => [
+      type.replace(/_/g, ' ').toUpperCase(),
+      count
+    ]);
+    
+    doc.autoTable({
+      startY: 125,
+      head: [['Violation Type', 'Count']],
+      body: violationData,
+      theme: 'grid',
+      headStyles: { fillColor: [55, 65, 81] }
+    });
+    
+    // Timeline
+    const timelineData = studentReport.violations_timeline.slice(0, 15).map(v => [
+      new Date(v.timestamp).toLocaleString(),
+      v.type.replace(/_/g, ' '),
+      v.duration > 0 ? `${v.duration}s` : '-',
+      v.severity
+    ]);
+    
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 10,
+      head: [['Timestamp', 'Violation', 'Duration', 'Severity']],
+      body: timelineData,
+      theme: 'striped',
+      headStyles: { fillColor: [55, 65, 81] }
+    });
+    
+    // Footer
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(10);
+      doc.setTextColor(128);
+      doc.text(
+        `Generated: ${new Date().toLocaleString()} | Page ${i} of ${pageCount}`,
+        105,
+        doc.internal.pageSize.height - 10,
+        { align: 'center' }
+      );
+    }
+    
+    doc.save(`Credibility_Report_${studentReport.student_name.replace(/\s+/g, '_')}.pdf`);
   };
 
   return (
@@ -154,9 +234,15 @@ const StudentList = ({ students }) => {
 
               <button
                 onClick={() => downloadReport(report)}
-                className="w-full bg-green-600 hover:bg-green-700 py-3 rounded font-bold"
+                className="w-full bg-green-600 hover:bg-green-700 py-3 rounded font-bold mb-2"
               >
                 Download Report (JSON)
+              </button>
+              <button
+                onClick={() => downloadPDFReport(report)}
+                className="w-full bg-red-600 hover:bg-red-700 py-3 rounded font-bold"
+              >
+                📄 Download Report (PDF)
               </button>
             </div>
           </div>

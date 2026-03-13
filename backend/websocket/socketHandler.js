@@ -8,6 +8,9 @@ const SEVERITY_MAP = {
   cut_attempt: 'high',
   view_source_attempt: 'high',
   f12_attempt: 'high',
+  devtools_shortcut: 'high',
+  console_shortcut: 'high',
+  inspect_shortcut: 'high',
   print_screen_attempt: 'medium',
   right_click_attempt: 'low',
   idle_detected: 'low',
@@ -17,6 +20,7 @@ const SEVERITY_MAP = {
   face_not_detected: 'high',
   looking_away: 'medium',
   phone_detected: 'critical',
+  external_audio_detected: 'high',
   location_changed: 'critical',
   network_changed: 'high'
 };
@@ -125,6 +129,36 @@ module.exports = (io) => {
 
       } catch (error) {
         console.error('Location update error:', error);
+      }
+    });
+
+    // Network/IP change detection
+    socket.on('network_update', (data) => {
+      try {
+        const { student_id, ip_address } = data;
+        
+        const student = StudentDB.findById(student_id);
+        if (student && student.ip_address && student.ip_address !== ip_address) {
+          const violation = ViolationDB.create({
+            student_id,
+            type: 'network_changed',
+            severity: 'high',
+            metadata: { 
+              old_ip: student.ip_address, 
+              new_ip: ip_address 
+            }
+          });
+
+          io.to('admin_room').emit('new_violation', { violation, student_id });
+        }
+
+        // Update student's IP address
+        StudentDB.update(student_id, {
+          ip_address: ip_address
+        });
+
+      } catch (error) {
+        console.error('Network update error:', error);
       }
     });
 

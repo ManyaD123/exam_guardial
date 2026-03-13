@@ -9,6 +9,9 @@ const PENALTIES = {
   cut_attempt: 15,
   view_source_attempt: 20,
   f12_attempt: 20,
+  devtools_shortcut: 20,
+  console_shortcut: 20,
+  inspect_shortcut: 20,
   print_screen_attempt: 10,
   right_click_attempt: 5,
   idle_detected: 5,
@@ -18,6 +21,7 @@ const PENALTIES = {
   face_not_detected: 20,
   looking_away: 10,
   phone_detected: 30,
+  external_audio_detected: 15,
   location_changed: 25,
   network_changed: 20
 };

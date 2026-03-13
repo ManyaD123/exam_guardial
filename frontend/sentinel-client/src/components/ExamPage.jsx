@@ -14,6 +14,10 @@ const ExamPage = ({ studentId, examId, onExamEnd }) => {
   const lastActivityRef = useRef(Date.now());
   const mediaRecorderRef = useRef(null);
   const videoRef = useRef(null);
+  const initialIPRef = useRef(null);
+  const devToolsCheckRef = useRef(null);
+  const windowResizeTimeoutRef = useRef(null);
+  const violationCooldownRef = useRef({});
 
   useEffect(() => {
     // Initialize violation logger
@@ -42,6 +46,8 @@ const ExamPage = ({ studentId, examId, onExamEnd }) => {
     setupIdleMonitor();
     setupDevToolsMonitor();
     setupLocationMonitor();
+    setupNetworkMonitor();
+    setupAudioDetection();
 
     return () => {
       cleanup();
@@ -109,18 +115,29 @@ const ExamPage = ({ studentId, examId, onExamEnd }) => {
 
   const setupWindowResizeMonitor = () => {
     const checkWindowSize = () => {
-      const screenArea = window.screen.width * window.screen.height;
-      const windowArea = window.innerWidth * window.innerHeight;
-      const percentage = (windowArea / screenArea) * 100;
-
-      if (percentage < 80) {
-        violationLoggerRef.current.log('window_resize', 0, {
-          percentage: percentage.toFixed(2),
-          width: window.innerWidth,
-          height: window.innerHeight
-        });
-        addViolation('Window resized to suspicious size');
+      // Clear existing timeout to prevent multiple triggers
+      if (windowResizeTimeoutRef.current) {
+        clearTimeout(windowResizeTimeoutRef.current);
       }
+
+      // Debounce resize events
+      windowResizeTimeoutRef.current = setTimeout(() => {
+        const screenArea = window.screen.width * window.screen.height;
+        const windowArea = window.innerWidth * window.innerHeight;
+        const percentage = (windowArea / screenArea) * 100;
+
+        if (percentage < 80) {
+          // Check cooldown to prevent duplicates
+          if (!canLogViolation('window_resize')) return;
+          
+          violationLoggerRef.current.log('window_resize', 0, {
+            percentage: percentage.toFixed(2),
+            width: window.innerWidth,
+            height: window.innerHeight
+          });
+          addViolation('Window resized to suspicious size');
+        }
+      }, 500); // Wait 500ms after resize stops
     };
 
     window.addEventListener('resize', checkWindowSize);
@@ -128,20 +145,65 @@ const ExamPage = ({ studentId, examId, onExamEnd }) => {
 
   const setupKeyboardMonitor = () => {
     const handleKeyDown = (e) => {
+      // F12 detection
+      if (e.key === 'F12' || e.keyCode === 123) {
+        e.preventDefault();
+        if (!canLogViolation('f12_attempt')) return;
+        violationLoggerRef.current.log('f12_attempt');
+        addViolation('Blocked: F12 key');
+        return;
+      }
+
+      // PrintScreen detection (multiple key codes)
+      if (e.key === 'PrintScreen' || e.keyCode === 44 || e.keyCode === 42) {
+        e.preventDefault();
+        if (!canLogViolation('print_screen_attempt')) return;
+        violationLoggerRef.current.log('print_screen_attempt');
+        addViolation('Blocked: Print Screen');
+        return;
+      }
+
+      // Ctrl+Shift+I (DevTools)
+      if (e.ctrlKey && e.shiftKey && e.key === 'I') {
+        e.preventDefault();
+        if (!canLogViolation('devtools_shortcut')) return;
+        violationLoggerRef.current.log('devtools_shortcut');
+        addViolation('Blocked: DevTools shortcut');
+        return;
+      }
+
+      // Ctrl+Shift+J (Console)
+      if (e.ctrlKey && e.shiftKey && e.key === 'J') {
+        e.preventDefault();
+        if (!canLogViolation('console_shortcut')) return;
+        violationLoggerRef.current.log('console_shortcut');
+        addViolation('Blocked: Console shortcut');
+        return;
+      }
+
+      // Ctrl+Shift+C (Inspect)
+      if (e.ctrlKey && e.shiftKey && e.key === 'C') {
+        e.preventDefault();
+        if (!canLogViolation('inspect_shortcut')) return;
+        violationLoggerRef.current.log('inspect_shortcut');
+        addViolation('Blocked: Inspect shortcut');
+        return;
+      }
+
+      // Other forbidden keys
       const forbidden = [
-        { key: 'c', ctrl: true, type: 'copy_attempt' },
-        { key: 'v', ctrl: true, type: 'paste_attempt' },
-        { key: 'x', ctrl: true, type: 'cut_attempt' },
-        { key: 'u', ctrl: true, type: 'view_source_attempt' },
-        { key: 'F12', ctrl: false, type: 'f12_attempt' },
-        { key: 'PrintScreen', ctrl: false, type: 'print_screen_attempt' }
+        { key: 'c', ctrl: true, shift: false, type: 'copy_attempt', label: 'Copy' },
+        { key: 'v', ctrl: true, shift: false, type: 'paste_attempt', label: 'Paste' },
+        { key: 'x', ctrl: true, shift: false, type: 'cut_attempt', label: 'Cut' },
+        { key: 'u', ctrl: true, shift: false, type: 'view_source_attempt', label: 'View Source' }
       ];
 
       for (const rule of forbidden) {
-        if (e.key === rule.key && (rule.ctrl ? e.ctrlKey : true)) {
+        if (e.key.toLowerCase() === rule.key && e.ctrlKey === rule.ctrl && !e.shiftKey) {
           e.preventDefault();
+          if (!canLogViolation(rule.type)) return;
           violationLoggerRef.current.log(rule.type);
-          addViolation(`Blocked: ${rule.type.replace('_', ' ')}`);
+          addViolation(`Blocked: ${rule.label}`);
           return;
         }
       }
@@ -152,6 +214,7 @@ const ExamPage = ({ studentId, examId, onExamEnd }) => {
 
     const handleContextMenu = (e) => {
       e.preventDefault();
+      if (!canLogViolation('right_click_attempt')) return;
       violationLoggerRef.current.log('right_click_attempt');
       addViolation('Right-click blocked');
     };
@@ -181,17 +244,25 @@ const ExamPage = ({ studentId, examId, onExamEnd }) => {
   };
 
   const setupDevToolsMonitor = () => {
+    let lastDevToolsState = false;
+    
     const checkDevTools = () => {
       const widthThreshold = window.outerWidth - window.innerWidth > 160;
       const heightThreshold = window.outerHeight - window.innerHeight > 160;
+      const isDevToolsOpen = widthThreshold || heightThreshold;
 
-      if (widthThreshold || heightThreshold) {
+      // Only log when state changes from closed to open
+      if (isDevToolsOpen && !lastDevToolsState) {
+        if (!canLogViolation('devtools_opened')) return;
         violationLoggerRef.current.log('devtools_opened');
         addViolation('Developer tools detected');
+        lastDevToolsState = true;
+      } else if (!isDevToolsOpen) {
+        lastDevToolsState = false;
       }
     };
 
-    setInterval(checkDevTools, 5000);
+    devToolsCheckRef.current = setInterval(checkDevTools, 1000);
   };
 
   const setupLocationMonitor = () => {
@@ -222,6 +293,109 @@ const ExamPage = ({ studentId, examId, onExamEnd }) => {
     }
   };
 
+  const setupNetworkMonitor = async () => {
+    try {
+      // Get initial IP address
+      const initialIP = await fetchIPAddress();
+      initialIPRef.current = initialIP;
+      
+      // Send initial IP to backend
+      violationLoggerRef.current.socket.emit('network_update', {
+        student_id: studentId,
+        ip_address: initialIP,
+        timestamp: new Date().toISOString()
+      });
+
+      // Check IP every 2 minutes
+      setInterval(async () => {
+        const currentIP = await fetchIPAddress();
+        
+        if (currentIP && initialIPRef.current && currentIP !== initialIPRef.current) {
+          violationLoggerRef.current.log('network_changed', 0, {
+            old_ip: initialIPRef.current,
+            new_ip: currentIP
+          });
+          addViolation(`Network changed: IP address changed`);
+          
+          // Update stored IP
+          initialIPRef.current = currentIP;
+        }
+      }, 120000); // Check every 2 minutes
+    } catch (error) {
+      console.error('Network monitoring error:', error);
+    }
+  };
+
+  const fetchIPAddress = async () => {
+    try {
+      const response = await fetch('https://api.ipify.org?format=json');
+      const data = await response.json();
+      return data.ip;
+    } catch (error) {
+      console.error('Failed to fetch IP:', error);
+      return null;
+    }
+  };
+
+  // Cooldown function to prevent duplicate violations
+  const canLogViolation = (violationType, cooldownSeconds = 3) => {
+    const now = Date.now();
+    const lastTime = violationCooldownRef.current[violationType];
+    
+    if (lastTime && (now - lastTime) < cooldownSeconds * 1000) {
+      return false; // Still in cooldown
+    }
+    
+    violationCooldownRef.current[violationType] = now;
+    return true;
+  };
+
+  // Audio detection setup
+  const setupAudioDetection = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const analyser = audioContext.createAnalyser();
+      const microphone = audioContext.createMediaStreamSource(stream);
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+      
+      microphone.connect(analyser);
+      analyser.fftSize = 256;
+
+      let silenceStart = Date.now();
+      let hasDetectedSound = false;
+
+      const detectAudio = () => {
+        analyser.getByteFrequencyData(dataArray);
+        const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+
+        // If audio level is above threshold (external audio detected)
+        if (average > 30) {
+          if (!hasDetectedSound) {
+            hasDetectedSound = true;
+            silenceStart = Date.now();
+          }
+          
+          // Check if it's sustained audio (not just a brief noise)
+          const duration = (Date.now() - silenceStart) / 1000;
+          if (duration > 2 && canLogViolation('external_audio_detected', 10)) {
+            violationLoggerRef.current.log('external_audio_detected', Math.round(duration));
+            addViolation('External audio detected');
+          }
+        } else {
+          hasDetectedSound = false;
+          silenceStart = Date.now();
+        }
+
+        requestAnimationFrame(detectAudio);
+      };
+
+      detectAudio();
+    } catch (error) {
+      console.error('Audio detection error:', error);
+    }
+  };
+
   const addViolation = (message) => {
     setViolations(prev => [...prev, { message, time: new Date().toLocaleTimeString() }]);
   };
@@ -235,6 +409,12 @@ const ExamPage = ({ studentId, examId, onExamEnd }) => {
     }
     if (idleTimerRef.current) {
       clearInterval(idleTimerRef.current);
+    }
+    if (devToolsCheckRef.current) {
+      clearInterval(devToolsCheckRef.current);
+    }
+    if (windowResizeTimeoutRef.current) {
+      clearTimeout(windowResizeTimeoutRef.current);
     }
     if (webcamStream) {
       webcamStream.getTracks().forEach(track => track.stop());
