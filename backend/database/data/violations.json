@@ -1,0 +1,324 @@
+[
+  {
+    "_id": "mmp21k7t1itsyped2ly",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "window_resize",
+    "duration": 0,
+    "severity": "low",
+    "metadata": {
+      "percentage": "65.90",
+      "width": 959,
+      "height": 912
+    },
+    "timestamp": "2026-03-13T15:31:47.993Z"
+  },
+  {
+    "_id": "mmp21k8h3d7ssxl04ps",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "window_resize",
+    "duration": 0,
+    "severity": "low",
+    "metadata": {
+      "percentage": "65.90",
+      "width": 959,
+      "height": 912
+    },
+    "timestamp": "2026-03-13T15:31:48.017Z"
+  },
+  {
+    "_id": "mmp21k8m5fd5m8qq8j",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "fullscreen_exit",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:31:48.022Z"
+  },
+  {
+    "_id": "mmp21k8ptofcxcoap6h",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "fullscreen_exit",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:31:48.025Z"
+  },
+  {
+    "_id": "mmp21usqlk0ytpvsykq",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "copy_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:01.706Z"
+  },
+  {
+    "_id": "mmp21usvu9rfnpvbz5p",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "copy_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:01.711Z"
+  },
+  {
+    "_id": "mmp22030k19e8kgg5n",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:08.556Z"
+  },
+  {
+    "_id": "mmp22033km6dmc7p24m",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:08.559Z"
+  },
+  {
+    "_id": "mmp227mqf41fqcovra",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "tab_switch",
+    "duration": 5,
+    "severity": "medium",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:18.338Z"
+  },
+  {
+    "_id": "mmp22925h12lugjopzc",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:20.189Z"
+  },
+  {
+    "_id": "mmp22927483f4q4ovo7",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:20.191Z"
+  },
+  {
+    "_id": "mmp229irxzrmj72zgx",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:20.787Z"
+  },
+  {
+    "_id": "mmp229iulknqcvkqt2j",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:20.790Z"
+  },
+  {
+    "_id": "mmp229xzrh8sqo25ik",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:21.335Z"
+  },
+  {
+    "_id": "mmp229y2833bdifg8n",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:21.338Z"
+  },
+  {
+    "_id": "mmp22a9wu1r89rm1lzq",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:21.764Z"
+  },
+  {
+    "_id": "mmp22a9y6pjumv8wtp3",
+    "student_id": "mmp21j6o1oif305t2i6",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T15:32:21.766Z"
+  },
+  {
+    "_id": "mmp3vpzo651gs8j7x7n",
+    "student_id": "mmp3vp7o7vkgq8mno6q",
+    "type": "fullscreen_exit",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:23:14.772Z"
+  },
+  {
+    "_id": "mmp3vq1jk1chjbb500o",
+    "student_id": "mmp3vp7o7vkgq8mno6q",
+    "type": "fullscreen_exit",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:23:14.839Z"
+  },
+  {
+    "_id": "mmp3y6s1kcxnzrqv19b",
+    "student_id": "mmp3vp7o7vkgq8mno6q",
+    "type": "tab_switch",
+    "duration": 3,
+    "severity": "medium",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:25:09.841Z"
+  },
+  {
+    "_id": "mmp3ygt6dp1n75lkhbq",
+    "student_id": "mmp3vp7o7vkgq8mno6q",
+    "type": "copy_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:25:22.842Z"
+  },
+  {
+    "_id": "mmp3ygt81bkqxrphmag",
+    "student_id": "mmp3vp7o7vkgq8mno6q",
+    "type": "copy_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:25:22.844Z"
+  },
+  {
+    "_id": "mmp3yn3wlwdk6l62jas",
+    "student_id": "mmp3vp7o7vkgq8mno6q",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:25:31.004Z"
+  },
+  {
+    "_id": "mmp3yn3ypagmvgtypt",
+    "student_id": "mmp3vp7o7vkgq8mno6q",
+    "type": "paste_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:25:31.006Z"
+  },
+  {
+    "_id": "mmp4383837wo9lqkzm",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "fullscreen_exit",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:29:04.820Z"
+  },
+  {
+    "_id": "mmp4384hxc2w2og3mn",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "fullscreen_exit",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:29:04.865Z"
+  },
+  {
+    "_id": "mmp43ic1ny6ncdbp0qj",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "copy_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:29:18.097Z"
+  },
+  {
+    "_id": "mmp43ic52i1b9ybyhwa",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "copy_attempt",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:29:18.101Z"
+  },
+  {
+    "_id": "mmp43pkugv1n3frsyzp",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "tab_switch",
+    "duration": 5,
+    "severity": "medium",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:29:27.486Z"
+  },
+  {
+    "_id": "mmp4jm6oxzxlk13dvrs",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "window_resize",
+    "duration": 0,
+    "severity": "low",
+    "metadata": {
+      "percentage": "65.97",
+      "width": 960,
+      "height": 912
+    },
+    "timestamp": "2026-03-13T16:41:49.584Z"
+  },
+  {
+    "_id": "mmp4jm7bntywnwx59mb",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "window_resize",
+    "duration": 0,
+    "severity": "low",
+    "metadata": {
+      "percentage": "65.97",
+      "width": 960,
+      "height": 912
+    },
+    "timestamp": "2026-03-13T16:41:49.607Z"
+  },
+  {
+    "_id": "mmp4jm7ff4pw9s3t4bn",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "fullscreen_exit",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:41:49.611Z"
+  },
+  {
+    "_id": "mmp4jm7hvjywi7m3bxd",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "fullscreen_exit",
+    "duration": 0,
+    "severity": "high",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:41:49.613Z"
+  },
+  {
+    "_id": "mmp4l534xliknuxgu6p",
+    "student_id": "mmp437otkic1l88orno",
+    "type": "tab_switch",
+    "duration": 22,
+    "severity": "medium",
+    "metadata": {},
+    "timestamp": "2026-03-13T16:43:00.736Z"
+  }
+]

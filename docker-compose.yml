@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: exam_guardrail_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=exam_guardrail
+
+  backend:
+    build: ./backend
+    container_name: exam_guardrail_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/exam_guardrail
+      - PORT=5000
+      - FRONTEND_URL=http://localhost:3000
+    depends_on:
+      - mongodb
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  sentinel-client:
+    build: ./frontend/sentinel-client
+    container_name: exam_guardrail_sentinel
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_BACKEND_URL=http://localhost:5000
+    volumes:
+      - ./frontend/sentinel-client:/app
+      - /app/node_modules
+
+  admin-dashboard:
+    build: ./frontend/admin-dashboard
+    container_name: exam_guardrail_admin
+    ports:
+      - "3001:3001"
+    environment:
+      - REACT_APP_BACKEND_URL=http://localhost:5000
+      - PORT=3001
+    volumes:
+      - ./frontend/admin-dashboard:/app
+      - /app/node_modules
+
+volumes:
+  mongodb_data:
